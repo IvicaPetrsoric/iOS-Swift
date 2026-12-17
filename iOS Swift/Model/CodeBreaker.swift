@@ -16,13 +16,23 @@ typealias Peg = String
     var name: String
     @Relationship(deleteRule: .cascade) var masterCode: Code = Code(kind: .master(isHidden: true))
     @Relationship(deleteRule: .cascade) var guess: Code = Code(kind: .guess)
-    @Relationship(deleteRule: .cascade) var attempts: [Code] = []
+    @Relationship(deleteRule: .cascade) var _attempts: [Code] = []
     var pegChoices: [Peg]
     
     // does not store, check if UI is updated
     @Transient var startTime: Date?
     var endTime: Date?
     var elapsedTime: TimeInterval = 0
+    var lastAttemptDate: Date? = Date.now
+    
+    var attempts: [Code] {
+        get {
+            _attempts.sorted { $0.timestamp > $1.timestamp }
+        }
+        set {
+            _attempts = newValue
+        }
+    }
     
     init (name: String = "Code Breaker", pegChoices: [Peg]) {
         self.name = name
@@ -51,6 +61,7 @@ typealias Peg = String
         let attempt = Code(kind: .attempt(guess.match(against: masterCode)), pegs: guess.pegs)
 
         attempts.insert(attempt, at: 0)
+        lastAttemptDate = .now
         guess.reset()
         
         if isOver {

@@ -12,11 +12,23 @@ struct GameChooser: View {
     
     // MARK: Data owned by me
     @State private var selection: CodeBreaker? = nil
+    @State private var sortOption: GameList.SortOption = .name
+    @State private var search: String = ""
         
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            GameList(selection: $selection)
-            .navigationTitle("CodeBreaker")
+            Picker("Sort By", selection: $sortOption.animation(.default)) {
+                ForEach(GameList.SortOption.allCases, id: \.self) { option in
+                    Text(option.title)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            
+            GameList(sortBy: sortOption, nameContains: search, selection: $selection)
+                .navigationTitle("CodeBreaker")
+                .searchable(text: $search,
+                            placement: .navigationBarDrawer(displayMode: .always))
 
         }  detail: {
             if let selection = selection {

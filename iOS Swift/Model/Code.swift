@@ -20,6 +20,7 @@ enum Match: String {
     
     var _kind: String = Kind.unknown.description
     var pegs: [Peg]
+    var timestamp = Date.now
     
     var kind: Kind {
         get {
